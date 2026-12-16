@@ -15,7 +15,7 @@ android {
         versionName = "1.0.0"
 
         // Replace with your live Cloudflare Pages / Netlify URL
-        buildConfigField("String", "WEB_APP_URL", "https://memoir-app.pages.dev/")
+        buildConfigField("String", "WEB_APP_URL", "\"https://memoir-app.pages.dev\"")
     }
 
     buildFeatures {
