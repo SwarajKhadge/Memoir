@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F6F2" />
+  <title>Memoir</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Animated Ribbon-Fold Splash Screen -->
+  <div id="splash" class="splash" aria-hidden="true">
+    <div class="splash-inner">
+      <svg class="splash-logo" viewBox="0 0 120 110" width="96" height="88">
+        <!-- Left ribbon fold -->
+        <path class="ribbon-left" d="M26 94 V34 C26 28 31 25 36 29 L60 51 L60 66 L42 49 V94 L34 86 Z" fill="#1E242B"/>
+        <!-- Right ribbon fold -->
+        <path class="ribbon-right" d="M94 94 V34 C94 28 89 25 84 29 L60 51 L60 66 L78 49 V94 L86 86 Z" fill="#1E242B"/>
+        <!-- Terracotta spark dot -->
+        <circle class="ribbon-dot" cx="60" cy="24" r="7.5" fill="#D97757"/>
+      </svg>
+      <div class="splash-brand">Memoir</div>
+      <div class="splash-tagline">Making life simpler.</div>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app" class="app hidden">
+    <header class="topbar">
+      <div class="brand-row">
+        <svg viewBox="0 0 120 110" width="24" height="22" aria-hidden="true">
+          <circle cx="60" cy="24" r="8" fill="#D97757"/>
+          <path d="M26 94 V34 C26 28 31 25 36 29 L60 51 L84 29 C89 25 94 28 94 34 V94 L86 86 L78 94 V49 L60 66 L42 49 V94 L34 86 Z" fill="#1E242B"/>
+        </svg>
+        <span class="brand-name">Memoir</span>
+        <span id="sync-pill" class="sync-pill">Synced</span>
+      </div>
+      <button id="btn-settings" class="icon-btn" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.09H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Universal Quick-Add Bar -->
+    <form id="quick-add-form" class="quick-add">
+      <input id="quick-add-input" type="text" placeholder="Note anything down for today..." autocomplete="off" />
+      <button type="submit" class="add-btn" aria-label="Add task">Add</button>
+    </form>
+
+    <!-- View Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-view="today">Today</button>
+      <button class="tab" data-view="radar">Horizon</button>
+      <button class="tab" data-view="routines">Checkers</button>
+      <button class="tab" data-view="log">Memoir Log</button>
+    </nav>
+
+    <!-- View Content -->
+    <main id="view-container" class="view-container"></main>
+  </div>
+
+  <!-- Lazy Scrutiny Modal -->
+  <div id="scrutiny-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Refine Task</h3>
+        <button class="close-btn" data-close="scrutiny-modal">&times;</button>
+      </div>
+      <form id="scrutiny-form" class="modal-body">
+        <input type="hidden" id="edit-id" />
+        <label>Title <input type="text" id="edit-title" required /></label>
+        <div class="row-2">
+          <label>Task Type
+            <select id="edit-type">
+              <option value="quick_hit">Quick Hit (Same-day)</option>
+              <option value="due">Due / Deadline</option>
+              <option value="decay">Decay Cycle (Every X days)</option>
+              <option value="errand">Errand &amp; Context</option>
+              <option value="people">People &amp; Follow-Up</option>
+              <option value="anchor">Anchor (Routine)</option>
+              <option value="guard">Peace-of-Mind Guard</option>
+            </select>
+          </label>
+          <label>IRL Proof
+            <select id="edit-proof">
+              <option value="none">None (Simple tap)</option>
+              <option value="note">Active-Recall Note</option>
+              <option value="data">Micro-Data Entry</option>
+              <option value="photo">Live Camera Photo</option>
+              <option value="scan">QR / Barcode / NFC Scan</option>
+              <option value="geo">Location / Geofence</option>
+            </select>
+          </label>
+        </div>
+        <div class="row-2">
+          <label>Due Date &amp; Time <input type="datetime-local" id="edit-due" /></label>
+          <label>Decay Interval (days) <input type="number" id="edit-interval" min="1" placeholder="e.g. 21" /></label>
+        </div>
+        <label>Proof Prompt / Expected Tag ID <input type="text" id="edit-proof-hint" placeholder="e.g. Odometer reading or UPI ref" /></label>
+        <label>Notes <textarea id="edit-notes" rows="2"></textarea></label>
+        <div class="modal-actions">
+          <button type="button" id="btn-delete-task" class="btn-danger">Delete</button>
+          <button type="submit" class="btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- IRL Proof Modal -->
+  <div id="proof-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="proof-title">Verify Task</h3>
+        <button class="close-btn" data-close="proof-modal">&times;</button>
+      </div>
+      <form id="proof-form" class="modal-body">
+        <input type="hidden" id="proof-task-id" />
+        <p id="proof-desc" class="muted-text"></p>
+        <div id="proof-fields"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" data-close="proof-modal">Cancel</button>
+          <button type="submit" class="btn-primary">Verify &amp; Complete</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Memoir Settings</h3>
+        <button class="close-btn" data-close="settings-modal">&times;</button>
+      </div>
+      <form id="settings-form" class="modal-body">
+        <label>API Base URL <input type="url" id="cfg-api-url" placeholder="https://memoir-api.your-subdomain.workers.dev" /></label>
+        <label>Personal Bearer Token <input type="password" id="cfg-token" placeholder="Optional secret token" /></label>
+        <div class="row-2">
+          <label>Quiet Hours Start <input type="time" id="cfg-quiet-start" value="23:00" /></label>
+          <label>Quiet Hours End <input type="time" id="cfg-quiet-end" value="07:00" /></label>
+        </div>
+        <div class="row-2">
+          <label>Everyday Chore Time <input type="time" id="cfg-chore-time" value="20:30" /></label>
+          <label>Snooze Interval (hrs) <input type="number" id="cfg-snooze-hrs" value="4" min="1" max="24" /></label>
+        </div>
+        <div id="android-test-box" class="android-box hidden">
+          <p class="muted-text">Test Android Notification Channels:</p>
+          <div class="chip-row">
+            <button type="button" class="chip-btn" data-test-ch="attention">Attention</button>
+            <button type="button" class="chip-btn" data-test-ch="final_call">Final Call</button>
+            <button type="button" class="chip-btn" data-test-ch="urgent">Urgent</button>
+            <button type="button" class="chip-btn" data-test-ch="completion_check">Yes/No Check</button>
+            <button type="button" class="chip-btn" data-test-ch="everyday_chore">Everyday Chore</button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "Memoir",
+  "short_name": "Memoir",
+  "description": "Making life simpler.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F6F2",
+  "theme_color": "#1E242B",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

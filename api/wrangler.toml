@@ -1,0 +1,11 @@
+name = "memoir-api"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "memoir-db"
+database_id = "5742df83-0c6a-4968-86f0-c73726e48552"
+
+[triggers]
+crons = ["30 18 * * *"]
