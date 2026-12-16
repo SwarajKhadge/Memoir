@@ -1,11 +1,13 @@
 name: Deploy Memoir Web & API
 
 on:
+  workflow_dispatch:
   push:
     branches: [ main ]
     paths:
       - 'web/**'
       - 'api/**'
+      - '.github/workflows/deploy-cloudflare.yml'
 
 jobs:
   deploy:
@@ -17,12 +19,20 @@ jobs:
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: api
 
-      - name: Deploy Web UI to Pages
-        uses: cloudflare/pages-action@v1
+      - name: Ensure Pages Project Exists
+        uses: cloudflare/wrangler-action@v3
+        continue-on-error: true
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          projectName: memoir-app
-          directory: web
+          command: pages project create memoir-app --production-branch=main
+
+      - name: Deploy Web UI to Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy web --project-name=memoir-app
